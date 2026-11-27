@@ -1,10 +1,12 @@
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useRepositoryMetadataQuery } from "@/features/repository/hooks/useRepositoryMetadataQuery";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { GithubApiError } from "@/services/github/client/githubApiError";
+import { buildRepositoryPath } from "@/app/routes/routeConfig";
 
 /**
  * Phase 1 Step 1A: smoke-test end-to-end GitHub API client.
@@ -47,6 +49,11 @@ export function RepositoryOverviewPage() {
               <dt>Forks</dt>
               <dd className="text-foreground">{query.data.forksCount.toLocaleString("id-ID")}</dd>
             </dl>
+            {owner && repo ? (
+              <Button asChild size="sm" className="bg-cyan hover:bg-sky text-canvas">
+                <Link to={buildRepositoryPath("explorer", owner, repo)}>Browse files</Link>
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       ) : null}

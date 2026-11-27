@@ -6,7 +6,19 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 
 export default [
-  { ignores: ["dist", "node_modules", "coverage", "playwright-report"] },
+  {
+    // Pattern WAJIB pakai "**/" di depan supaya match di folder manapun,
+    // bukan cuma root — tanpa ini, node_modules/dist nested (mis. di
+    // server/auth/) ikut ter-lint, termasuk file build artifact wrangler
+    // (.wrangler/) yang bukan source code kita.
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/coverage/**",
+      "**/playwright-report/**",
+      "**/.wrangler/**",
+    ],
+  },
   js.configs.recommended,
   {
     // Kode aplikasi & test: jalan di browser.
@@ -54,6 +66,37 @@ export default [
     files: ["src/components/ui/**/*.{ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
+    },
+  },
+  {
+    // Auth broker (Cloudflare Worker): runtime-nya mirip Service Worker
+    // (fetch, Request, Response, Headers, URL tersedia sebagai global),
+    // BUKAN browser maupun Node.js biasa — makanya globals-nya beda
+    // sendiri dari dua block lain di file ini.
+    files: ["server/auth/src/**/*.ts"],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+      },
+      globals: {
+        ...globals.serviceworker,
+        console: "readonly",
+      },
+    },
+    plugins: {
+      "@typescript-eslint": tseslint,
+    },
+    rules: {
+      ...tseslint.configs.recommended.rules,
+      // Sama alasannya dengan block src/tests di atas: HeadersInit,
+      // ResponseInit, dll adalah TypeScript type dari @cloudflare/workers-types
+      // (lihat server/auth/tsconfig.json), bukan JS value — no-undef dasar
+      // salah mengiranya variable yang belum didefinisikan. npm run typecheck
+      // di server/auth sudah menangani ini dengan akurat.
+      "no-undef": "off",
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
   {

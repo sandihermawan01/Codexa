@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRepositoryMetadata } from "@/services/github/repositories/getRepositoryMetadata";
+import { useAuthStore } from "@/stores/authStore";
 
 export function useRepositoryMetadataQuery(owner: string | undefined, repo: string | undefined) {
+  const accessToken = useAuthStore((state) => state.session?.accessToken);
+
   return useQuery({
-    queryKey: ["repository", owner, repo, "metadata"],
+    queryKey: ["repository", owner, repo, "metadata", Boolean(accessToken)],
     queryFn: async ({ signal }) => {
       // owner/repo dijamin ada oleh `enabled` di bawah, tapi TypeScript
       // tidak tahu itu, jadi guard eksplisit (konsisten dengan
@@ -12,7 +15,7 @@ export function useRepositoryMetadataQuery(owner: string | undefined, repo: stri
         throw new Error("owner dan repo wajib diisi.");
       }
 
-      const result = await getRepositoryMetadata({ owner, repo, signal });
+      const result = await getRepositoryMetadata({ owner, repo, signal, accessToken });
 
       if (!result.ok) {
         throw result.error;

@@ -5,6 +5,7 @@
  */
 export const routePaths = {
   home: "/",
+  authCallback: "/auth/callback",
   repositoryOverview: "/:owner/:repo",
   explorer: "/:owner/:repo/explorer",
   architecture: "/:owner/:repo/architecture",

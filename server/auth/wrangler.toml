@@ -1,0 +1,14 @@
+name = "codexa-auth-broker"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+
+# ALLOWED_ORIGIN boleh berisi lebih dari satu origin, dipisah koma,
+# mis. "http://localhost:5173,https://codexa.example.com"
+[vars]
+ALLOWED_ORIGIN = "http://localhost:5173"
+
+# GITHUB_CLIENT_ID dan GITHUB_CLIENT_SECRET TIDAK ditaruh di sini.
+# - GITHUB_CLIENT_ID: boleh public, tapi tetap diset via `wrangler secret put`
+#   demi kemudahan (satu mekanisme untuk semua secret).
+# - GITHUB_CLIENT_SECRET: WAJIB lewat `wrangler secret put`, jangan pernah
+#   di file ini atau di-commit ke git.

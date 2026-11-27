@@ -2,13 +2,18 @@ import { Link } from "react-router-dom";
 import { routePaths } from "@/app/routes/routeConfig";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { GithubLoginButton } from "@/features/auth/components/GithubLoginButton";
+import { logoutSession } from "@/services/github/auth/authBrokerClient";
+import { useAuthStore } from "@/stores/authStore";
 
 /**
- * Navigation bar placeholder (Phase 0).
- * Breadcrumb workspace/repo/branch dan tombol "Sample repository" akan
- * diisi data nyata mulai Phase 1 setelah GitHub integration tersedia.
+ * Navigation bar. Breadcrumb workspace/repo/branch masih placeholder
+ * (menyusul Phase 2 — Repository Explorer). Auth sudah nyata sejak
+ * Phase 1 Step 1B.
  */
 export function TopNavBar() {
+  const status = useAuthStore((state) => state.status);
+
   return (
     <header className="border-border/20 flex h-14 items-center justify-between border-b bg-surface/60 px-6 backdrop-blur">
       <Link
@@ -21,8 +26,24 @@ export function TopNavBar() {
       <nav className="flex items-center gap-2">
         <NavPlaceholderButton label="Workspace" />
         <NavPlaceholderButton label="Sample repository" />
+        {status === "authenticated" ? <LogoutButton /> : <GithubLoginButton />}
       </nav>
     </header>
+  );
+}
+
+function LogoutButton() {
+  const clearSession = useAuthStore((state) => state.clearSession);
+
+  async function handleLogout() {
+    await logoutSession();
+    clearSession();
+  }
+
+  return (
+    <Button variant="ghost" size="sm" onClick={handleLogout}>
+      Logout
+    </Button>
   );
 }
 

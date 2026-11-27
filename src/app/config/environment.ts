@@ -9,6 +9,7 @@
  */
 export interface AppEnvironment {
   githubClientId: string;
+  githubAppSlug: string;
   authBrokerUrl: string;
   githubApiBaseUrl: string;
   isDevelopment: boolean;
@@ -19,6 +20,7 @@ function readEnv(): AppEnvironment {
 
   return {
     githubClientId: env.VITE_GITHUB_CLIENT_ID ?? "",
+    githubAppSlug: env.VITE_GITHUB_APP_SLUG ?? "",
     authBrokerUrl: env.VITE_AUTH_BROKER_URL ?? "",
     githubApiBaseUrl: env.VITE_GITHUB_API_BASE_URL || "https://api.github.com",
     isDevelopment: import.meta.env.DEV,

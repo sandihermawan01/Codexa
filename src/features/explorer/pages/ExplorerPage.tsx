@@ -3,9 +3,11 @@ import { useParams } from "react-router-dom";
 import { useRepositoryMetadataQuery } from "@/features/repository/hooks/useRepositoryMetadataQuery";
 import { useRepositoryTreeQuery } from "@/features/explorer/hooks/useRepositoryTreeQuery";
 import { FileTreeView } from "@/features/explorer/components/FileTreeView";
+import { FileContentPanel } from "@/features/explorer/components/FileContentPanel";
 import {
   buildFileTreeHierarchy,
   filterFileTreeHierarchy,
+  type FileTreeHierarchyNode,
 } from "@/domain/file-system/buildFileTreeHierarchy";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,9 +15,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 /**
- * Phase 2: browse file tree + search/filter nama file. BELUM menampilkan
- * isi file (klik file cuma highlight, belum fetch content) — itu Step 2B,
- * nunggu getBlobContent service + viewer component (syntax highlighting dll).
+ * Phase 2 Step 2B: browse file tree + search/filter + lihat isi file
+ * (plain text, belum syntax highlighting — lihat catatan di
+ * FileContentPanel.tsx).
  */
 export function ExplorerPage() {
   const { owner, repo } = useParams<{ owner: string; repo: string }>();
@@ -24,7 +26,9 @@ export function ExplorerPage() {
 
   const treeQuery = useRepositoryTreeQuery(owner, repo, defaultBranch);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedPath, setSelectedPath] = useState<string | undefined>(undefined);
+  const [selectedNode, setSelectedNode] = useState<FileTreeHierarchyNode | undefined>(
+    undefined,
+  );
 
   const hierarchy = useMemo(() => {
     if (!treeQuery.data) return [];
@@ -79,20 +83,32 @@ export function ExplorerPage() {
       ) : null}
 
       {!isLoading && !error ? (
-        <ScrollArea className="border-border/20 h-[60vh] rounded-md border bg-surface/40 p-2">
-          {filteredHierarchy.length === 0 ? (
-            <p className="px-2 py-4 text-sm text-muted">
-              Tidak ada file yang cocok dengan pencarian "{searchQuery}".
-            </p>
-          ) : (
-            <FileTreeView
-              nodes={filteredHierarchy}
-              defaultExpanded={searchQuery.trim().length > 0}
-              selectedPath={selectedPath}
-              onSelectFile={(node) => setSelectedPath(node.path)}
+        <div className="flex h-[70vh] gap-3">
+          <ScrollArea className="border-border/20 w-80 shrink-0 rounded-md border bg-surface/40 p-2">
+            {filteredHierarchy.length === 0 ? (
+              <p className="px-2 py-4 text-sm text-muted">
+                Tidak ada file yang cocok dengan pencarian "{searchQuery}".
+              </p>
+            ) : (
+              <FileTreeView
+                nodes={filteredHierarchy}
+                defaultExpanded={searchQuery.trim().length > 0}
+                selectedPath={selectedNode?.path}
+                onSelectFile={setSelectedNode}
+              />
+            )}
+          </ScrollArea>
+
+          <div className="border-border/20 flex-1 overflow-hidden rounded-md border bg-surface/40">
+            <FileContentPanel
+              owner={owner}
+              repo={repo}
+              node={selectedNode}
+              repoHtmlUrl={metadataQuery.data?.htmlUrl}
+              defaultBranch={defaultBranch}
             />
-          )}
-        </ScrollArea>
+          </div>
+        </div>
       ) : null}
     </section>
   );

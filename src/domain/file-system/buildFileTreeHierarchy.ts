@@ -5,6 +5,7 @@ export interface FileTreeHierarchyNode {
   name: string;
   type: FileTreeNodeType;
   sizeBytes: number | null;
+  sha: string;
   children: FileTreeHierarchyNode[];
 }
 
@@ -42,6 +43,7 @@ export function buildFileTreeHierarchy(nodes: FileTreeNode[]): FileTreeHierarchy
       name: node.name,
       type: node.type,
       sizeBytes: node.sizeBytes,
+      sha: node.sha,
       children: [],
     });
   }

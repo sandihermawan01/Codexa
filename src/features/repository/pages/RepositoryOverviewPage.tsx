@@ -50,9 +50,16 @@ export function RepositoryOverviewPage() {
               <dd className="text-foreground">{query.data.forksCount.toLocaleString("id-ID")}</dd>
             </dl>
             {owner && repo ? (
-              <Button asChild size="sm" className="bg-cyan hover:bg-sky text-canvas">
-                <Link to={buildRepositoryPath("explorer", owner, repo)}>Browse files</Link>
-              </Button>
+              <div className="flex gap-2">
+                <Button asChild size="sm" className="bg-cyan hover:bg-sky text-canvas">
+                  <Link to={buildRepositoryPath("explorer", owner, repo)}>Browse files</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link to={buildRepositoryPath("architecture", owner, repo)}>
+                    Analyze architecture
+                  </Link>
+                </Button>
+              </div>
             ) : null}
           </CardContent>
         </Card>

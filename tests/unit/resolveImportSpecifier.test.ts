@@ -16,8 +16,24 @@ describe("resolveImportSpecifier", () => {
     expect(result).toEqual({ kind: "external-package", resolvedPath: null });
   });
 
-  it("path alias (@/...) diklasifikasi external-package (keterbatasan MVP)", () => {
+  it("path alias (@/...) tanpa aliasConfig -> external-package", () => {
     const result = resolveImportSpecifier("src/App.tsx", "@/utils/cn", knownPaths);
+    expect(result.kind).toBe("external-package");
+  });
+
+  it("path alias (@/...) DENGAN aliasConfig -> internal, resolve ke file nyata", () => {
+    const result = resolveImportSpecifier("src/App.tsx", "@/utils/cn", knownPaths, {
+      baseUrl: "",
+      paths: { "@/*": ["./src/*"] },
+    });
+    expect(result).toEqual({ kind: "internal", resolvedPath: "src/utils/cn.ts" });
+  });
+
+  it("alias yang tidak cocok pattern manapun tetap external-package walau ada aliasConfig", () => {
+    const result = resolveImportSpecifier("src/App.tsx", "lodash", knownPaths, {
+      baseUrl: "",
+      paths: { "@/*": ["./src/*"] },
+    });
     expect(result.kind).toBe("external-package");
   });
 

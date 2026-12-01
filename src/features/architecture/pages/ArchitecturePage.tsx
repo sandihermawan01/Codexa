@@ -6,11 +6,12 @@ import { useAuthStore } from "@/stores/authStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ArchitectureGraphView } from "@/features/architecture/graph/ArchitectureGraphView";
 
 /**
- * Phase 3 Step 3B: analisis dependency + ringkasan statistik (nodes,
- * edges, circular dependency, orphan candidates, unresolved imports).
- * BELUM ada visualisasi graph interaktif — itu Step 3C (React Flow + ELK.js).
+ * Phase 3 Step 3C: analisis dependency + ringkasan statistik + visualisasi
+ * graph interaktif (React Flow + ELK.js layout), termasuk file inspector
+ * panel (klik node -> lihat incoming/outgoing).
  */
 export function ArchitecturePage() {
   const { owner, repo } = useParams<{ owner: string; repo: string }>();
@@ -71,7 +72,10 @@ export function ArchitecturePage() {
       ) : null}
 
       {analysis.status === "done" && analysis.result ? (
-        <ArchitectureSummary result={analysis.result} />
+        <>
+          <ArchitectureSummary result={analysis.result} />
+          <ArchitectureGraphView result={analysis.result} />
+        </>
       ) : null}
     </section>
   );

@@ -93,6 +93,50 @@ describe("analyzeRepositoryArchitecture", () => {
     expect(result.filesAnalyzed).toBe(4); // tetap 4, missing.ts tidak terhitung
   });
 
+  it("membaca tsconfig.json dan resolve import alias '@/...' jadi edge internal", async () => {
+    const nodesWithAliasImport: FileTreeNode[] = [
+      ...nodes,
+      buildNode({ path: "tsconfig.json", sha: "tsconfig1" }),
+      buildNode({ path: "src/aliased-entry.ts", sha: "s7" }),
+    ];
+
+    const contentsWithAlias: Record<string, string> = {
+      ...fileContents,
+      "tsconfig.json": `{"compilerOptions":{"baseUrl":".","paths":{"@/*":["./src/*"]}}}`,
+      "src/aliased-entry.ts": `import { cn } from "@/utils/cn";`,
+    };
+
+    async function fetchWithAlias(node: FileTreeNode) {
+      const content = contentsWithAlias[node.path];
+      if (content === undefined) {
+        return { ok: false as const, error: { message: `not found: ${node.path}` } };
+      }
+      return { ok: true as const, value: content };
+    }
+
+    const result = await analyzeRepositoryArchitecture({
+      nodes: nodesWithAliasImport,
+      fetchFileContent: fetchWithAlias,
+    });
+
+    expect(result.graph.edges).toContainEqual({
+      from: "src/aliased-entry.ts",
+      to: "src/utils/cn.ts",
+      kind: "static",
+    });
+    // tsconfig.json sendiri TIDAK ikut dihitung sebagai file dianalisis
+    // (bukan source file, cuma dibaca untuk config alias-nya).
+    expect(result.filesAnalyzed).toBe(5);
+  });
+
+  it("tetap jalan normal kalau tidak ada tsconfig.json sama sekali", async () => {
+    const result = await analyzeRepositoryArchitecture({
+      nodes,
+      fetchFileContent: fakeFetchFileContent,
+    });
+    expect(result.filesAnalyzed).toBe(4);
+  });
+
   it("melaporkan progress lewat onProgress", async () => {
     const progressCalls: Array<[number, number]> = [];
 

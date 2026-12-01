@@ -6,7 +6,10 @@ import { isAnalyzableSourceFile } from "@/analyzers/dependencies/isAnalyzableSou
 import { buildDependencyGraph, type FileImports } from "@/analyzers/dependencies/buildDependencyGraph";
 import { detectCircularDependencies } from "@/analyzers/dependencies/detectCircularDependencies";
 import { findOrphanCandidates } from "@/analyzers/dependencies/findOrphanCandidates";
+import { parseTsconfigPaths } from "@/analyzers/dependencies/parseTsconfigPaths";
 import { runWithConcurrencyLimit } from "@/utils/concurrency/runWithConcurrencyLimit";
+
+const TSCONFIG_CANDIDATE_PATHS = ["tsconfig.json", "jsconfig.json"];
 
 export interface AnalyzeRepositoryArchitectureParams {
   /** Semua node dari RepositoryTree (file + folder), dipakai juga sebagai knownPaths untuk resolver. */
@@ -32,6 +35,22 @@ export async function analyzeRepositoryArchitecture({
     (node) => node.type === "file" && isAnalyzableSourceFile(node.path),
   );
 
+  // Baca tsconfig.json/jsconfig.json ROOT repo (bukan nested) kalau ada,
+  // supaya import lewat path alias (mis. "@/...") ikut ter-resolve jadi
+  // edge internal. Kalau tidak ada atau gagal di-parse, alias tetap
+  // diklasifikasi "external-package" seperti biasa — bukan hard error.
+  const tsconfigNode = nodes.find(
+    (node) => node.type === "file" && TSCONFIG_CANDIDATE_PATHS.includes(node.path),
+  );
+
+  let aliasConfig: NonNullable<ReturnType<typeof parseTsconfigPaths>> | undefined;
+  if (tsconfigNode) {
+    const tsconfigResult = await fetchFileContent(tsconfigNode);
+    if (tsconfigResult.ok) {
+      aliasConfig = parseTsconfigPaths(tsconfigResult.value) ?? undefined;
+    }
+  }
+
   let completedCount = 0;
   const filesFailed: ArchitectureAnalysisResult["filesFailed"] = [];
 
@@ -53,7 +72,7 @@ export async function analyzeRepositoryArchitecture({
   );
 
   const filesImports = perFileResults.filter((item): item is FileImports => item !== null);
-  const graph = buildDependencyGraph(filesImports, knownPaths);
+  const graph = buildDependencyGraph(filesImports, knownPaths, aliasConfig);
   const cycles = detectCircularDependencies(graph.edges);
   const orphanCandidates = findOrphanCandidates(graph.nodes);
 

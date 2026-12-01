@@ -6,11 +6,11 @@ import { RepositoryOverviewPage } from "@/features/repository/pages/RepositoryOv
 import { AuthCallbackPage } from "@/features/auth/pages/AuthCallbackPage";
 import { ExplorerPage } from "@/features/explorer/pages/ExplorerPage";
 import { ArchitecturePage } from "@/features/architecture/pages/ArchitecturePage";
+import { ContributorsPage } from "@/features/contributors/pages/ContributorsPage";
 import { routePaths } from "@/app/routes/routeConfig";
 
 /**
- * Phase 3 Step 3B: + Architecture (analisis dependency, ringkasan
- * statistik). Route contributors/commits/statistics/health menyusul
+ * Phase 4: + Contributors. Route commits/statistics/health menyusul
  * sesuai roadmap di Master Build Prompt bagian 17.
  */
 export function AppRouter() {
@@ -22,6 +22,7 @@ export function AppRouter() {
         <Route path={routePaths.repositoryOverview} element={<RepositoryOverviewPage />} />
         <Route path={routePaths.explorer} element={<ExplorerPage />} />
         <Route path={routePaths.architecture} element={<ArchitecturePage />} />
+        <Route path={routePaths.contributors} element={<ContributorsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -6,6 +6,7 @@ import type {
   UnresolvedImport,
 } from "@/domain/dependency/DependencyGraph";
 import { resolveImportSpecifier } from "@/analyzers/dependencies/resolveImportSpecifier";
+import type { AliasConfig } from "@/analyzers/dependencies/parseTsconfigPaths";
 
 export interface FileImports {
   path: string;
@@ -20,10 +21,15 @@ export interface FileImports {
  * `knownPaths` HARUS berisi path semua file di repo (bukan cuma file
  * source yang dianalisis) — supaya target resolusi (mis. aset non-JS yang
  * di-import) tetap bisa dicocokkan.
+ *
+ * `aliasConfig` opsional — hasil parseTsconfigPaths dari tsconfig.json
+ * repo yang dianalisis, supaya import lewat path alias (mis. "@/...")
+ * ikut ter-resolve jadi edge internal, bukan dianggap external package.
  */
 export function buildDependencyGraph(
   filesImports: FileImports[],
   knownPaths: ReadonlySet<string>,
+  aliasConfig?: AliasConfig,
 ): DependencyGraph {
   const edges: DependencyEdge[] = [];
   const unresolvedImports: UnresolvedImport[] = [];
@@ -36,7 +42,12 @@ export function buildDependencyGraph(
     outgoingCount.set(file.path, outgoingCount.get(file.path) ?? 0);
 
     for (const importItem of file.imports) {
-      const result = resolveImportSpecifier(file.path, importItem.specifier, knownPaths);
+      const result = resolveImportSpecifier(
+        file.path,
+        importItem.specifier,
+        knownPaths,
+        aliasConfig,
+      );
 
       if (result.kind === "unresolved") {
         unresolvedImports.push({ from: file.path, specifier: importItem.specifier });

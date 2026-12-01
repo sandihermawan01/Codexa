@@ -59,6 +59,9 @@ export function RepositoryOverviewPage() {
                     Analyze architecture
                   </Link>
                 </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link to={buildRepositoryPath("contributors", owner, repo)}>Contributors</Link>
+                </Button>
               </div>
             ) : null}
           </CardContent>

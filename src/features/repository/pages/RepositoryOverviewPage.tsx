@@ -62,6 +62,9 @@ export function RepositoryOverviewPage() {
                 <Button asChild size="sm" variant="outline">
                   <Link to={buildRepositoryPath("contributors", owner, repo)}>Contributors</Link>
                 </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link to={buildRepositoryPath("commits", owner, repo)}>Commits</Link>
+                </Button>
               </div>
             ) : null}
           </CardContent>

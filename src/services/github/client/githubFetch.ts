@@ -24,6 +24,7 @@ export interface GithubFetchOptions {
 export interface GithubFetchResult<TData> {
   data: TData;
   rateLimit: ReturnType<typeof parseRateLimitHeaders>;
+  headers: Headers;
 }
 
 function buildUrl(path: string, searchParams?: GithubFetchOptions["searchParams"]): string {
@@ -84,5 +85,5 @@ export async function githubFetch<TData>(
   }
 
   const data = (await response.json()) as TData;
-  return { data, rateLimit };
+  return { data, rateLimit, headers: response.headers };
 }
